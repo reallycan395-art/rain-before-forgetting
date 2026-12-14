@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雨停之前，請記得我</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101929;color:#fff;font-family:"Noto Sans TC",system-ui,sans-serif}#stage{height:100dvh;min-height:500px;position:relative;overflow:hidden;background:linear-gradient(165deg,#263a63 0%,#b07d96 55%,#e9b38e 100%)}#stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 58%,#17273a 58% 60%,#20374a 60% 100%);opacity:.48}#stage.rain{background:linear-gradient(160deg,#162b44,#465f79 62%,#72829a)}#stage.rain:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 18px,#ffffff16 19px 20px,transparent 21px 40px);animation:rain 2s linear infinite}@keyframes rain{to{transform:translateX(-80px)}}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:#0b172a80;z-index:3}header strong{letter-spacing:.1em}button{cursor:pointer;border:1px solid #ffffff65;background:#182a4ed9;color:white;border-radius:8px;padding:10px 14px;font:inherit}button:hover{background:#375c8e}#hero{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);width:200px;height:360px;opacity:.75;display:none;pointer-events:none}#hero:before{content:"";display:block;margin:auto;width:125px;height:125px;border-radius:50%;background:#1d2849;box-shadow:0 0 45px #d3c4d188}#hero:after{content:"";display:block;margin:-5px auto 0;width:190px;height:260px;background:#1d2849;clip-path:polygon(34% 0,66% 0,100% 100%,0 100%);border-radius:40px}#box{position:absolute;bottom:18px;left:4%;width:92%;min-height:180px;padding:18px 22px;background:#071326e8;border:1px solid #9fb2d0aa;border-radius:14px;z-index:2;box-shadow:0 12px 40px #0008;cursor:pointer}#name{font-weight:bold;color:#bfe2ff;margin-bottom:10px}#line{font-size:clamp(17px,2.5vw,22px);line-height:1.9;white-space:pre-wrap}#hint{text-align:right;opacity:.5;font-size:12px;margin-top:12px}#choices{position:absolute;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%);width:min(90%,560px);display:grid;gap:12px}#choices button{padding:15px;font-size:17px;background:#0d2344ee}#menu{position:absolute;inset:0;z-index:5;background:#0a1527ee;display:grid;place-items:center;text-align:center;padding:25px}#menu h1{font-size:clamp(28px,5vw,52px);letter-spacing:.1em;margin:0}#menu p{opacity:.75}#menu .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:420px}#status{position:absolute;top:66px;left:20px;opacity:.7;font-size:13px}#notice{position:absolute;top:70px;right:20px;z-index:9;background:#162b4b;padding:9px 14px;border-radius:7px;display:none}@media(max-width:600px){#box{left:2%;width:96%;bottom:8px;padding:13px 16px;min-height:200px}header{padding:10px}header strong{font-size:13px}header button{padding:7px;font-size:13px}#hero{bottom:34%;transform:translateX(-50%) scale(.8)}}
+</style></head><body><main id="stage"><header><strong>雨停之前，請記得我</strong><div><button onclick="save()">存檔</button> <button onclick="load()">讀檔</button> <button onclick="showMenu()">選單</button></div></header><div id="status"></div><div id="hero"></div><div id="choices"></div><div id="box" onclick="advance()"><div id="name"></div><div id="line"></div><div id="hint">點擊繼續 ▸</div></div><div id="notice"></div><section id="menu"><div><h1>雨停之前，請記得我</h1><p>一個關於海、記憶與約定的故事</p><div class="actions"><button onclick="start()">開始遊戲</button><button onclick="load()">繼續遊戲</button><button onclick="showRoutes()">章節選擇</button></div><p style="font-size:12px">網頁視覺小說・本機瀏覽器存檔</p></div></section></main><script>
+const $=id=>document.getElementById(id);
+const common=[
+["旁白","汐見町的雨，總是在不該下的時候落下。","rain"],
+["悠真","轉學第一天就迷路……這地方的路標是不是故意寫反的？"],
+["結衣","喂！那個拿著地圖倒著看的人！你就是轉學生？"],
+["悠真","我只是從不同角度觀察這座城鎮。"],
+["結衣","那你從不同角度看得出學校在哪裡嗎？"],
+["旁白","少女笑得像夏天剛開封的汽水。她叫朝倉結衣。"],
+["結衣","記住喔，六月最後一場雨落下的時候，千萬別隨便許願。"],
+["悠真","為什麼？"],
+["結衣","因為這裡的雨會偷東西。偷走你最不想忘記的事。"],
+["旁白","放學後，我在舊校舍聽見了鋼琴聲。","rain"],
+["澪","……你聽得見嗎？"],
+["悠真","妳是誰？這間音樂教室不是封閉十年了嗎？"],
+["澪","七瀨澪。你明天……還會記得我嗎？"],
+["悠真","這問題也太突然了。"],
+["澪","因為昨天有人答應過我。今天，他卻不認識我了。"],
+["旁白","窗外的雨沿著玻璃滑落，像有人在擦去一張舊照片。"],
+["澪","如果有一天我消失了，你會找我嗎？"],
+{choice:[["我會找到妳。","mio"],["先告訴我發生什麼事。","truth"],["我想先認識這座小鎮。","routes"]]}
+];
+const routes={
+mio:{title:"七瀨澪｜被世界遺忘的少女",lines:[["澪","你真的來了。"],["悠真","我說過會找到妳。"],["澪","可是明天的你，還會記得今天的約定嗎？"],["旁白","我在手背寫下她的名字。墨水被雨打濕，字跡卻仍留在心裡。","rain"],["悠真","就算忘了名字，我也會記得這首曲子。"],["澪","那麼，請在雨停之前，陪我把它彈完。"],["旁白","琴聲穿過空教室。第一次，我沒有害怕失去。"]]},
+truth:{title:"汐見町｜雨的秘密",lines:[["澪","這座城鎮會忘記不願面對的告別。"],["悠真","所以妳也是被忘記的人？"],["澪","也許吧。但我更害怕的是，連我自己都忘記了為什麼等待。"],["旁白","我決定從五位少女的記憶裡尋找答案。"],{choice:[["尋找七瀨澪","mio"],["去找朝倉結衣","yui"],["去找篠原紗月","satsuki"],["去找白石凜","rin"],["去找水瀨小鳥","kotori"]]}]},
+yui:{title:"朝倉結衣｜笑容背後的約定",lines:[["結衣","我笑起來，大家就不會擔心了。很方便吧？"],["悠真","但妳難過的時候，誰來擔心妳？"],["結衣","……你這個人真犯規。"],["旁白","她第一次在我面前哭了。海風吹過，沒有一個人催她停止。"],["結衣","明天也陪我走這條路，好嗎？"],["悠真","好。這次換我記得約定。"]]},
+satsuki:{title:"篠原紗月｜無法寄出的信",lines:[["紗月","我把每封想說的話都寫在信裡，卻從來沒有寄出去。"],["悠真","妳希望收到回信嗎？"],["紗月","我希望有人告訴我，選擇自己的夢不是自私。"],["旁白","黃昏的月台上，她終於將第一封信投進郵筒。"],["紗月","如果我離開汐見町，你會忘記我嗎？"],["悠真","距離不是遺忘的理由。"]]},
+rin:{title:"白石凜｜沒有歸處的夏天",lines:[["凜","別對我太好。我不擅長接受。"],["悠真","那我就每天只好一點點。"],["凜","……笨蛋。"],["旁白","她把舊房子的鑰匙放進掌心。"],["凜","我一直以為家是會離開我的地方。"],["悠真","也可以是有人願意等妳回來的地方。"]]},
+kotori:{title:"水瀨小鳥｜最後一張童年照片",lines:[["小鳥","小時候我相信，只要對著海喊話，願望就會游回來。"],["悠真","現在呢？"],["小鳥","現在我想自己游過去。"],["旁白","我們在退潮的沙灘找到埋在玻璃瓶裡的照片。"],["小鳥","原來長大不是忘記小時候。"],["悠真","而是帶著那時的自己往前走。"]]},
+final:{title:"終章｜雨停之前，請記得我",lines:[["旁白","五段故事終於拼成完整的記憶。","rain"],["澪","原來我等的不是某一個人。"],["澪","我等的是有人願意記得，這座城鎮曾經失去過什麼。"],["悠真","忘記不能讓悲傷消失，只會讓我們再也無法好好告別。"],["旁白","雨停了。晨光照進那間不再上鎖的音樂教室。"],["結衣","今天的天氣，適合重新開始！"],["紗月","也適合把信寄出去。"],["凜","……別站在門口，快進來。"],["小鳥","我們一起拍張照片吧！"],["澪","這一次，就算有一天忘記，也沒有關係。"],["悠真","因為我們已經好好地活過這段夏天。"],["旁白","——完——"]]}
+};
+let seq=common,i=0,route="common",seen=JSON.parse(localStorage.getItem("rain_seen")||"[]"),locked=false;
+function notice(s){$("notice").textContent=s;$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",1800)}
+function draw(){let s=seq[i];if(!s){if(route!=="common"&&route!=="truth"){if(!seen.includes(route)){seen.push(route);localStorage.setItem("rain_seen",JSON.stringify(seen))}notice("章節完成，已記錄");showRoutes()}else showRoutes();return}if(s.choice){$("name").textContent="選擇";$("line").textContent="接下來，你想怎麼做？";$("choices").innerHTML="";s.choice.forEach(([label,key])=>{let b=document.createElement("button");b.textContent=label;b.onclick=()=>jump(key);$("choices").appendChild(b)});locked=true;return}locked=false;$("choices").innerHTML="";$("name").textContent=s[0];$("line").textContent=s[1];$("stage").classList.toggle("rain",s[2]==="rain");$("hero").style.display=["澪","結衣","紗月","凜","小鳥"].includes(s[0])?"block":"none";$("status").textContent=route==="common"?"共通篇":routes[route].title;autosave()}
+function advance(){if(locked||$("menu").style.display!=="none")return;i++;draw()}
+function jump(k){route=k;seq=k==="common"?common:routes[k].lines;i=0;$("menu").style.display="none";draw()}
+function start(){jump("common")}
+function save(){localStorage.setItem("rain_manual",JSON.stringify({route,i}));notice("已存檔")}
+function autosave(){localStorage.setItem("rain_auto",JSON.stringify({route,i}))}
+function load(){let x=localStorage.getItem("rain_manual")||localStorage.getItem("rain_auto");if(!x){notice("尚無存檔");return}try{let d=JSON.parse(x);route=d.route in routes||d.route==="common"?d.route:"common";seq=route==="common"?common:routes[route].lines;i=Math.min(d.i,seq.length-1);$("menu").style.display="none";draw();notice("讀檔成功")}catch(e){notice("存檔無法讀取")}}
+function showMenu(){$("menu").style.display="grid"}
+function showRoutes(){$("menu").style.display="grid";let a=$("menu").querySelector(".actions");a.innerHTML="";[["共通篇","common"],...Object.entries(routes).filter(([k])=>k!=="truth").map(([k,v])=>[v.title,k])].forEach(([label,k])=>{let b=document.createElement("button");b.textContent=label;b.onclick=()=>{if(k==="final"&&seen.filter(x=>["mio","yui","satsuki","rin","kotori"].includes(x)).length<5){notice("需先完成五位角色路線");return}jump(k)};a.appendChild(b)})}
+document.addEventListener("keydown",e=>{if(e.code==="Space"||e.code==="Enter"){e.preventDefault();advance()}});
+$("menu").style.display="grid";
+</script></body></html>
